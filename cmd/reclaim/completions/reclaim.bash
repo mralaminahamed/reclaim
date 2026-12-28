@@ -21,7 +21,7 @@ _reclaim() {
             return
             ;;
         --with)
-            COMPREPLY=( $(compgen -W "gradle maven jetbrains browsers playwright docker docker-containers docker-volumes steam-compatdata timemachine site-data claude-vm system claude-jobs claude-plugins claude-history heavy flatpak kernels models xcode simulators obsolete trash mise asdf android-avd podman podman-containers podman-volumes orbstack colima lima" -- "$cur") )
+            COMPREPLY=( $(compgen -W "gradle maven jetbrains browsers playwright docker docker-containers docker-volumes steam-compatdata timemachine site-data claude-vm system claude-jobs claude-plugins claude-history heavy flatpak kernels models xcode simulators obsolete trash mise asdf android-avd podman podman-containers podman-volumes orbstack colima lima kiri" -- "$cur") )
             return
             ;;
         completion)
@@ -44,7 +44,7 @@ _reclaim() {
                 --gradle --maven --jetbrains --browsers --playwright --docker --docker-containers --docker-volumes \
                 --steam-compatdata --timemachine --site-data --claude-vm --system --claude-jobs --claude-plugins --claude-history \
                 --heavy --flatpak --kernels --models --xcode --simulators --obsolete --trash \
-                --mise --asdf --android-avd --podman --podman-containers --podman-volumes --orbstack --colima --lima" -- "$cur") )
+                --mise --asdf --android-avd --podman --podman-containers --podman-volumes --orbstack --colima --lima --kiri" -- "$cur") )
             ;;
         analyze)
             COMPREPLY=( $(compgen -W "--min --installers --older --apps --idle --remove --json" -- "$cur") )

@@ -365,6 +365,8 @@ func Build(env Env) *unit.Registry {
 	b.paths("colima-vm", "Colima VM disk", unit.TierIrreplaceable, false, "--colima", ".colima")
 	b.paths("lima-vm", "Lima VM disks", unit.TierIrreplaceable, false, "--lima", ".lima")
 
+	b.kiri()
+
 	b.tmp()
 	return b.r
 }

@@ -99,7 +99,7 @@ var optInFlags = []string{"gradle", "maven", "jetbrains", "browsers", "playwrigh
 	"claude-history", "heavy", "flatpak", "kernels", "models", "xcode", "simulators",
 	"obsolete", "trash", "steam-compatdata", "timemachine", "site-data",
 	"mise", "asdf", "android-avd",
-	"podman", "podman-containers", "podman-volumes", "orbstack", "colima", "lima"}
+	"podman", "podman-containers", "podman-volumes", "orbstack", "colima", "lima", "kiri"}
 
 func cmdClean(args []string) int {
 	fs := flag.NewFlagSet("clean", flag.ContinueOnError)
