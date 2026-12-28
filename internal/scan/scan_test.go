@@ -193,3 +193,25 @@ func TestIdleProjectUnitIDsHaveNoSlash(t *testing.T) {
 		t.Error("no unit id matched the idle-* glob --only/--exclude rely on")
 	}
 }
+
+// A finished git worktree keeps a full set of dependencies, in a directory the
+// scan used to skip for being hidden.
+func TestIdleProjectsFindWorktreesButNoOtherHiddenDirectory(t *testing.T) {
+	root := t.TempDir()
+	old := 400 * 24 * time.Hour
+	for _, dir := range []string{"app/.claude/worktrees/done", "app/.worktrees/done", "app/.claude/skills/tool", "app/.secret/tool"} {
+		project(t, root, dir, old)
+	}
+
+	r := unit.NewRegistry()
+	IdleProjects(r, root, 30)
+
+	got := map[string]bool{}
+	for _, u := range r.All() {
+		rel, _ := filepath.Rel(root, filepath.Dir(u.Paths[0]))
+		got[rel] = true
+	}
+	if len(got) != 2 || !got["app/.claude/worktrees/done"] || !got["app/.worktrees/done"] {
+		t.Errorf("found %v, want the two worktrees", got)
+	}
+}
