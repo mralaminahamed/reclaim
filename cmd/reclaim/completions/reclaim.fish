@@ -64,6 +64,7 @@ complete -c reclaim -n '__fish_seen_subcommand_from clean' -l podman-volumes -d 
 complete -c reclaim -n '__fish_seen_subcommand_from clean' -l orbstack -d 'opt in to the OrbStack VM disk'
 complete -c reclaim -n '__fish_seen_subcommand_from clean' -l colima -d 'opt in to the Colima VM disk'
 complete -c reclaim -n '__fish_seen_subcommand_from clean' -l lima -d 'opt in to Lima VM disks'
+complete -c reclaim -n '__fish_seen_subcommand_from clean' -l kiri -d 'opt in to Kiri scanner data and unused VM space'
 
 complete -c reclaim -n '__fish_seen_subcommand_from analyze' -l min -r -d 'minimum size to report'
 complete -c reclaim -n '__fish_seen_subcommand_from analyze' -l installers -d 'also report stale downloads'

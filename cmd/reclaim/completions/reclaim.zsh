@@ -21,7 +21,7 @@ _reclaim() {
     groups=(gradle maven jetbrains browsers playwright docker docker-containers docker-volumes
             steam-compatdata timemachine site-data claude-vm system claude-jobs claude-plugins claude-history
             heavy flatpak kernels models xcode simulators obsolete trash
-            mise asdf android-avd podman podman-containers podman-volumes orbstack colima lima)
+            mise asdf android-avd podman podman-containers podman-volumes orbstack colima lima kiri)
     clean_flags=(
         '--apply[actually delete]'
         '--yes[do not prompt]'
@@ -37,7 +37,7 @@ _reclaim() {
         '--sites-root[where projects live]:directory:_files -/'
         '--only[restrict to these unit ids]:unit:_reclaim_units'
         '--exclude[drop these unit ids]:unit:_reclaim_units'
-        '--with[opt-in flag by name]:group:(gradle maven jetbrains browsers playwright docker docker-containers docker-volumes steam-compatdata timemachine site-data claude-vm system claude-jobs claude-plugins claude-history heavy flatpak kernels models xcode simulators obsolete trash mise asdf android-avd podman podman-containers podman-volumes orbstack colima lima)'
+        '--with[opt-in flag by name]:group:(gradle maven jetbrains browsers playwright docker docker-containers docker-volumes steam-compatdata timemachine site-data claude-vm system claude-jobs claude-plugins claude-history heavy flatpak kernels models xcode simulators obsolete trash mise asdf android-avd podman podman-containers podman-volumes orbstack colima lima kiri)'
         '--gradle[opt in to gradle units]'
         '--maven[opt in to maven units]'
         '--jetbrains[opt in to jetbrains units]'
@@ -71,6 +71,7 @@ _reclaim() {
         '--orbstack[opt in to the OrbStack VM disk]'
         '--colima[opt in to the Colima VM disk]'
         '--lima[opt in to Lima VM disks]'
+        '--kiri[opt in to Kiri scanner data and unused VM space]'
     )
 
     if (( CURRENT == 2 )); then

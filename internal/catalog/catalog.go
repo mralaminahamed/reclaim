@@ -305,8 +305,14 @@ func Build(env Env) *unit.Registry {
 	// regenerated; transcripts are not, so history is lossy and separate.
 	b.paths("claude-jobs", "Claude job scratch", unit.TierArtifact, true, "--claude-jobs",
 		".claude/jobs")
-	b.paths("claude-plugins", "Claude plugin cache", unit.TierArtifact, true, "--claude-plugins",
-		".claude/plugins/cache")
+	// The installed version of a plugin runs from this cache, so only the
+	// versions Claude Code itself has marked as left behind are taken.
+	old, _ := filepath.Glob(filepath.Join(b.env.Home, ".claude/plugins/cache/*/*/*/.orphaned_at"))
+	for i := range old {
+		old[i] = filepath.Dir(old[i])
+	}
+	b.pathsAt("claude-plugins", "old Claude plugin versions", unit.TierArtifact, true,
+		"--claude-plugins", old...)
 	b.paths("claude-history", "Claude session transcripts", unit.TierLossy, false,
 		"--claude-history", ".claude/projects")
 
@@ -358,6 +364,8 @@ func Build(env Env) *unit.Registry {
 	// passing either already means to drop a container runtime's storage.
 	b.paths("colima-vm", "Colima VM disk", unit.TierIrreplaceable, false, "--colima", ".colima")
 	b.paths("lima-vm", "Lima VM disks", unit.TierIrreplaceable, false, "--lima", ".lima")
+
+	b.kiri()
 
 	b.tmp()
 	return b.r

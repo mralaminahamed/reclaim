@@ -168,6 +168,7 @@ units additionally require `--allow-lossy`.
 | `--podman-containers` | stopped podman containers, each named in the dry run |
 | `--podman-volumes` | unused podman volumes — these may hold databases |
 | `--orbstack`, `--colima`, `--lima` | macOS: the single VM disk each keeps every container, image and volume in — lossy: may hold a database nowhere else |
+| `--kiri` | macOS: Kiri's vulnerability database, and the VM disk space Kiri no longer uses (`kiri storage reclaim`); images, containers and volumes are never touched |
 | `--steam-compatdata` | Steam's Proton prefixes, each named by game in the dry run — lossy: some games keep saves or settings there and nowhere else |
 | `--timemachine` | macOS: thins Time Machine's local snapshots — lossy: a local snapshot is the only copy of the state it captured |
 | `--gradle` | `~/.gradle/caches`, `~/.gradle/wrapper` |
@@ -175,7 +176,7 @@ units additionally require `--allow-lossy`.
 | `--jetbrains` | JetBrains IDE caches |
 | `--browsers` | Chrome, Brave and Firefox HTTP caches |
 | `--playwright` | Playwright browser binaries |
-| `--claude-jobs`, `--claude-plugins` | Claude Code scratch and plugin cache |
+| `--claude-jobs`, `--claude-plugins` | Claude Code scratch, and plugin versions it has marked as left behind |
 | `--mise`, `--asdf` | installed toolchains of these cross-language version managers — every pinned runtime re-downloads |
 | `--android-avd` | Android emulator devices, each named in the dry run — lossy: erases the device, not a cache |
 | `--sites-idle N` | dependency and build trees of projects idle for N days |
@@ -354,7 +355,8 @@ build output.
 (`--sites-root ~/Sites --sites-root ~/Workers`). Projects are found up to six
 levels below each root, so a plugin inside
 `Sites/<site>/wp-content/plugins/` is a project of its own. Hidden directories
-and symlinks are not entered.
+and symlinks are not entered, except `.claude/worktrees` and `.worktrees`: each
+git worktree there is a checkout with its own dependencies.
 
 A manifest proves the shape, not that the directory can be regenerated: a
 WordPress plugin commits `vendor/` so it ships working. So inside a git
@@ -574,8 +576,10 @@ windows, and logging.
 - **Opt-in means opt-in.** A unit carrying a flag runs only when that flag is
   passed, whatever the tier ceiling says.
 - **Locks.** Caches of running applications are skipped, named, and attributed
-  to a pid. `reclaim` excludes its own process, so its command line cannot lock
-  it out of its own work.
+  to a pid: apps in the lock table, any running macOS app bundle, and any program
+  whose command line names a path inside the cache, such as a tool `npx` or `uvx`
+  started. The check runs again after you confirm. `reclaim` excludes its own
+  process, so its command line cannot lock it out of its own work.
 - **Probing never deletes.** Everything reachable from the measuring phase is
   read-only, asserted by a test that walks the tree before and after.
 - **Protected names.** `Local Storage`, `IndexedDB`, `Cookies`, `Login Data` and

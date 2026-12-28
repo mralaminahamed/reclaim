@@ -108,25 +108,32 @@ func DefaultRulesFrom(home string, getenv func(string) string) []Rule {
 		}
 		return out
 	}
-	jetbrainsRoots := j(".cache/JetBrains", ".config/JetBrains", ".local/share/JetBrains")
+	jetbrainsRoots := j(".cache/JetBrains", ".config/JetBrains", ".local/share/JetBrains",
+		"Library/Caches/JetBrains", "Library/Application Support/JetBrains")
 
 	return []Rule{
 		// Android Studio drives Gradle, so its lock has to cover the gradle home
 		// as well as the IDE's own caches.
-		{"android-studio", regexp.MustCompile(`android-studio|/studio\.sh|/studio64|bin/studio( |$)`),
+		{"android-studio", regexp.MustCompile(`android-studio|/studio\.sh|/studio64|bin/studio( |$)|/Android Studio\.app/`),
 			append(append([]string{}, jetbrainsRoots...), filepath.Join(home, ".gradle"))},
 		{"jetbrains-ide", regexp.MustCompile(`jetbrains|/idea|pycharm|phpstorm|webstorm|goland|clion|rider|rubymine|datagrip`),
 			jetbrainsRoots},
 		{"gradle", regexp.MustCompile(`GradleDaemon|/gradlew( |$)|KotlinCompileDaemon`),
 			j(".gradle")},
 		{"zed", regexp.MustCompile(`/zed( |$)|/zed-editor`), j(".local/share/zed", ".cache/zed")},
-		{"vscode", regexp.MustCompile(`/code( |$)|/code-insiders|/cursor( |$)`),
-			j(".config/Code", ".config/Cursor", ".cache/Code")},
-		{"chrome", regexp.MustCompile(`/chrome( |$)|/chromium( |$)`),
-			j(".cache/google-chrome", ".config/google-chrome", ".cache/Google")},
-		{"brave", regexp.MustCompile(`/brave( |$)|brave-browser`),
-			j(".cache/BraveSoftware", ".config/BraveSoftware")},
-		{"firefox", regexp.MustCompile(`/firefox( |$)`), j(".cache/mozilla", ".mozilla")},
+		{"vscode", regexp.MustCompile(`/code( |$)|/code-insiders|/cursor( |$)|/Visual Studio Code\.app/|/Cursor\.app/`),
+			j(".config/Code", ".config/Cursor", ".cache/Code",
+				"Library/Application Support/Code", "Library/Application Support/Cursor")},
+		{"chrome", regexp.MustCompile(`/chrome( |$)|/chromium( |$)|/Google Chrome\.app/`),
+			j(".cache/google-chrome", ".config/google-chrome", ".cache/Google",
+				"Library/Caches/Google", "Library/Application Support/Google/Chrome")},
+		{"brave", regexp.MustCompile(`/brave( |$)|brave-browser|/Brave Browser\.app/`),
+			j(".cache/BraveSoftware", ".config/BraveSoftware", "Library/Caches/BraveSoftware",
+				"Library/Caches/com.brave.Browser", "Library/Application Support/BraveSoftware")},
+		{"firefox", regexp.MustCompile(`/firefox( |$)`), j(".cache/mozilla", ".mozilla",
+			"Library/Caches/Firefox", "Library/Application Support/Firefox")},
+		{"xcode", regexp.MustCompile(`/Xcode\.app/Contents/MacOS/Xcode`),
+			j("Library/Developer/Xcode", "Library/Caches/com.apple.dt.Xcode")},
 		{"slack", regexp.MustCompile(`/slack( |$)`), j(".config/Slack")},
 		{"discord", regexp.MustCompile(`/discord( |$)|/Discord( |$)`), j(".config/discord")},
 		{"postman", regexp.MustCompile(`/postman( |$)|/Postman( |$)`), j(".config/Postman")},

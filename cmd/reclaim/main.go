@@ -99,7 +99,7 @@ var optInFlags = []string{"gradle", "maven", "jetbrains", "browsers", "playwrigh
 	"claude-history", "heavy", "flatpak", "kernels", "models", "xcode", "simulators",
 	"obsolete", "trash", "steam-compatdata", "timemachine", "site-data",
 	"mise", "asdf", "android-avd",
-	"podman", "podman-containers", "podman-volumes", "orbstack", "colima", "lima"}
+	"podman", "podman-containers", "podman-volumes", "orbstack", "colima", "lima", "kiri"}
 
 func cmdClean(args []string) int {
 	fs := flag.NewFlagSet("clean", flag.ContinueOnError)
@@ -242,15 +242,7 @@ func cmdClean(args []string) int {
 	// revisit it: a 2GiB cache is as regenerable as a 2MiB one and nothing
 	// like as cheap.
 	discover.PromoteHeavy(reg, heavyThreshold(os.Getenv))
-	lock.Apply(reg, lock.DefaultRulesFrom(home, os.Getenv), lock.Running())
-	// Chromium and Electron apps announce themselves with a SingletonLock,
-	// which covers the ones the rule table does not name.
-	host, _ := os.Hostname()
-	lock.Singletons(reg, host, lock.Alive)
-	// Flatpak apps run sandboxed, so the process table cannot name them;
-	// flatpak's own instance directory can.
-	lock.Flatpak(reg, filepath.Join(home, ".var", "app"),
-		lock.FlatpakRunning(runtimeDir(), lock.Alive))
+	lockRunning(reg, home)
 
 	opts := plan.Options{
 		TierCap:    unit.Tier(*tier),
@@ -310,6 +302,12 @@ func cmdClean(args []string) int {
 		fmt.Println("aborted")
 		return 1
 	}
+	if *apply {
+		// Reading the report takes time, and an app may have started since.
+		lockRunning(reg, home)
+		selected, _ = plan.Select(reg, opts)
+		locked = plan.Locked(reg, opts)
+	}
 
 	r := &runner.Runner{Apply: *apply, TargetBytes: targetBytes, TargetPath: targetPath}
 	results := r.Run(selected)
@@ -368,6 +366,21 @@ func cmdClean(args []string) int {
 	}
 	report.Text(os.Stdout, s)
 	return 0
+}
+
+// lockRunning marks every unit a running program holds.
+func lockRunning(reg *unit.Registry, home string) {
+	procs := lock.Running()
+	lock.Apply(reg, append(lock.DefaultRulesFrom(home, os.Getenv), lock.MacApps(home, procs)...), procs)
+	lock.InUse(reg, procs)
+	// Chromium and Electron apps announce themselves with a SingletonLock,
+	// which covers the ones the rule table does not name.
+	host, _ := os.Hostname()
+	lock.Singletons(reg, host, lock.Alive)
+	// Flatpak apps run sandboxed, so the process table cannot name them;
+	// flatpak's own instance directory can.
+	lock.Flatpak(reg, filepath.Join(home, ".var", "app"),
+		lock.FlatpakRunning(runtimeDir(), lock.Alive))
 }
 
 // confirmMessage is the last thing shown before anything is deleted, so it

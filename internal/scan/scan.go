@@ -120,8 +120,8 @@ const maxDepth = 6
 // merely installed a while ago and is still in daily use.
 //
 // Projects are found at any depth up to maxDepth, so a plugin inside a site is
-// its own project. Hidden directories, symlinks and the artifact trees
-// themselves are never entered.
+// its own project. Symlinks, the artifact trees themselves and hidden
+// directories other than worktreeDirs are never entered.
 func IdleProjects(r *unit.Registry, root string, idleDays int) {
 	if idleDays <= 0 || root == "" {
 		return
@@ -132,8 +132,17 @@ func IdleProjects(r *unit.Registry, root string, idleDays int) {
 	})
 }
 
+// worktreeDirs are the hidden directories that hold git worktrees, by the path
+// to the worktrees themselves. Each one is a full checkout with its own
+// dependencies, left behind when its branch is merged.
+var worktreeDirs = map[string]string{
+	".claude":    ".claude/worktrees",
+	".worktrees": ".worktrees",
+}
+
 // walkProjects calls visit for every directory below dir, to maxDepth, that
-// could be a project: not hidden, not a symlink, not an artifact tree.
+// could be a project: not hidden (except worktreeDirs), not a symlink, not an
+// artifact tree.
 func walkProjects(dir, rel string, depth int, visit func(proj, rel string)) {
 	if depth >= maxDepth {
 		return
@@ -144,7 +153,14 @@ func walkProjects(dir, rel string, depth int, visit func(proj, rel string)) {
 	}
 	for _, e := range entries {
 		name := e.Name()
-		if !e.IsDir() || strings.HasPrefix(name, ".") || artifactDirs[name] {
+		if !e.IsDir() || artifactDirs[name] {
+			continue
+		}
+		if worktrees, ok := worktreeDirs[name]; ok {
+			walkProjects(filepath.Join(dir, worktrees), filepath.Join(rel, worktrees), depth, visit)
+			continue
+		}
+		if strings.HasPrefix(name, ".") {
 			continue
 		}
 		child, childRel := filepath.Join(dir, name), filepath.Join(rel, name)
