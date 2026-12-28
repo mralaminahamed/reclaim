@@ -275,3 +275,23 @@ func mkdir(t *testing.T, p string) {
 		t.Fatal(err)
 	}
 }
+
+// Installed plugins run from the same cache as the versions they replaced.
+func TestClaudePluginsTakesOnlyVersionsMarkedOrphaned(t *testing.T) {
+	home := t.TempDir()
+	cache := filepath.Join(home, ".claude/plugins/cache/market/plugin")
+	mkdir(t, filepath.Join(cache, "1.0/.orphaned_at"))
+	mkdir(t, filepath.Join(cache, "2.0"))
+	r := Build(Env{Home: home, Has: func(string) bool { return false }})
+
+	u, ok := r.Get("claude-plugins")
+	if !ok {
+		t.Fatal("claude-plugins not registered")
+	}
+	if len(u.Paths) != 1 || u.Paths[0] != filepath.Join(cache, "1.0") {
+		t.Errorf("paths %v, want only version 1.0", u.Paths)
+	}
+	if u.Tier != unit.TierArtifact {
+		t.Errorf("tier %v", u.Tier)
+	}
+}
